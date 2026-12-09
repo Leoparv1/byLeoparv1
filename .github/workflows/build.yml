@@ -32,10 +32,15 @@ jobs:
           echo "--- Repo icerigi ---"
           ls -la
           if [ -z "$(find . -maxdepth 4 -name settings.gradle -not -path './.git/*' | head -n 1)" ]; then
-            find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | while read -r z; do
-              echo "Zip bulundu, aciliyor: $z"
-              unzip -q -o "$z" -d _acilan
-            done
+            # Eski zipler yeni olani EZMESIN: temiz klasor + sadece en yuksek surumlu zip.
+            rm -rf _acilan
+            echo "--- Bulunan zipler ---"
+            find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | sort -V
+            ZIP=$(find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | sort -V | tail -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "KULLANILAN ZIP: $ZIP"
+              unzip -q -o "$ZIP" -d _acilan
+            fi
           fi
           SETTINGS=$(find . -maxdepth 4 -name settings.gradle -not -path './.git/*' | head -n 1)
           if [ -z "$SETTINGS" ]; then
